@@ -59,7 +59,7 @@ export default function renderAmcAuthorize(
 
   ${scope === AMCScopes.PASSKEY_CREATE ? getAccountInterventionTypeCheckboxes() : ""}
 
-  ${scope === AMCScopes.ACCOUNT_DELETE ? getAccountDeleteOptions(decodedPayload.public_sub, accountDataApiAccessToken) : ""}
+  ${scope === AMCScopes.ACCOUNT_DELETE && process.env.ENVIRONMENT !== "local" ? getAccountDeleteOptions(decodedPayload.public_sub, accountDataApiAccessToken) : ""}
 
   <button name="continue" value="continue" class="govuk-button">Continue</button>
   <input type="hidden" name="state" value=${decodedPayload.state}>
@@ -80,7 +80,7 @@ function getPasskeyCreateResults() {
                 Success
             </label>
         </div>
-        
+
     <div class="govuk-radios__item">
             <input class="govuk-radios__input" id="account-interventions-failure" name="response" type="radio" value="account-interventions-failure">
             <label class="govuk-label govuk-radios__label" for="account-interventions-failure">
