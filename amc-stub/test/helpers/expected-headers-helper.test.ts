@@ -4,6 +4,14 @@ import { createTestEvent } from "../test-helpers.ts";
 import { HttpMethod } from "../../src/types/enums.ts";
 
 describe("validateRequiredHeaders", () => {
+  beforeEach(() => {
+    process.env.ENVIRONMENT = "dev";
+  });
+
+  afterEach(() => {
+    delete process.env.ENVIRONMENT;
+  });
+
   it("should return null when all required headers are present", () => {
     const event = createTestEvent(HttpMethod.GET, "/test", null, null, {
       "di-persistent-session-id": "persistent-session-123",
@@ -11,6 +19,20 @@ describe("validateRequiredHeaders", () => {
       "client-session-id": "client-456",
       "txma-audit-encoded": "audit-789",
       "x-forwarded-for": "192.168.1.1",
+    });
+
+    const result = validateRequiredHeaders(event);
+
+    expect(result).to.equal(null);
+  });
+
+  it("should return null when ENVIRONMENT is local and only the local required headers are present", () => {
+    process.env.ENVIRONMENT = "local";
+
+    const event = createTestEvent(HttpMethod.GET, "/test", null, null, {
+      "di-persistent-session-id": "persistent-session-123",
+      "session-id": "session-456",
+      "client-session-id": "client-456",
     });
 
     const result = validateRequiredHeaders(event);
