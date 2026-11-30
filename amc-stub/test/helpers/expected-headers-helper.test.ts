@@ -11,7 +11,6 @@ describe("validateRequiredHeaders", () => {
       "client-session-id": "client-456",
       "txma-audit-encoded": "audit-789",
       "x-forwarded-for": "192.168.1.1",
-      "user-language": "en",
     });
 
     const result = validateRequiredHeaders(event);
@@ -26,7 +25,6 @@ describe("validateRequiredHeaders", () => {
       "Client-Session-Id": "client-456",
       "Txma-Audit-Encoded": "audit-789",
       "X-Forwarded-For": "192.168.1.1",
-      "User-Language": "en",
     });
 
     const result = validateRequiredHeaders(event);
@@ -40,7 +38,6 @@ describe("validateRequiredHeaders", () => {
       "client-session-id": "client-456",
       "txma-audit-encoded": "audit-789",
       "X-Forwarded-For": "192.168.1.1",
-      "user-language": "en",
     });
 
     const result = validateRequiredHeaders(event);
@@ -60,7 +57,7 @@ describe("validateRequiredHeaders", () => {
 
     expect(result?.statusCode).to.eq(400);
     expect(result?.body).to.eq(
-      "Missing required headers: client-session-id, txma-audit-encoded, session-id, x-forwarded-for, user-language"
+      "Missing required headers: client-session-id, txma-audit-encoded, session-id, x-forwarded-for"
     );
   });
 
@@ -71,7 +68,7 @@ describe("validateRequiredHeaders", () => {
 
     expect(result?.statusCode).to.eq(400);
     expect(result?.body).to.eq(
-      "Missing required headers: di-persistent-session-id, client-session-id, txma-audit-encoded, session-id, x-forwarded-for, user-language"
+      "Missing required headers: di-persistent-session-id, client-session-id, txma-audit-encoded, session-id, x-forwarded-for"
     );
   });
 });

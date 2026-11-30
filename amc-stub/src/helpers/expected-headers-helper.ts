@@ -8,7 +8,6 @@ const REQUIRED_HEADERS = [
   "txma-audit-encoded",
   "session-id",
   "x-forwarded-for",
-  "user-language",
 ];
 
 export function validateRequiredHeaders(
