@@ -685,19 +685,22 @@ async function encryptIntoTestEvent(compositeJWT: string, amcScope: AMCScopes) {
   });
 }
 
-function buildAccountDeleteAccountDataApiAccessToken() {
-  return new AccessTokenBuilder(keys.authPrivateSigningKeyAuthAudience)
+function buildAccountDeleteAccountDataApiAccessToken(env: string = "local") {
+  return new AccessTokenBuilder(keys.authPrivateSigningKeyAuthAudience, env)
     .withScope(ACCOUNT_DELETE_ACCOUNT_DATA_SCOPES)
     .build();
 }
 
-async function createAccountDeleteTestEventWithAccountDataToken() {
+async function createAccountDeleteTestEventWithAccountDataToken(
+  env: string = "local"
+) {
   const accountDataApiAccessToken =
-    await buildAccountDeleteAccountDataApiAccessToken();
+    await buildAccountDeleteAccountDataApiAccessToken(env);
 
   const compositeJWT = await new CompositeJWTBuilder(
     keys.authPrivateSigningKeyAMCAudience,
-    accountDataApiAccessToken
+    accountDataApiAccessToken,
+    env
   )
     .withScope(AMCScopes.ACCOUNT_DELETE)
     .build();
