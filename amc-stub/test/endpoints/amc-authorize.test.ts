@@ -65,9 +65,12 @@ describe("AMC Authorize Stub Test", () => {
       expect(result.body).to.include('value="abort"');
     });
 
-    it("should render the delete checkbox ticked, the warning and the hidden fields for account-delete with an account data access token", async () => {
+    it("should render the delete checkbox ticked, the warning and the hidden fields for account-delete with an account data access token when env is not local", async () => {
+      process.env.ENVIRONMENT = "dev";
       const { event, accountDataApiAccessToken } =
-        await createAccountDeleteTestEventWithAccountDataToken();
+        await createAccountDeleteTestEventWithAccountDataToken(
+          process.env.ENVIRONMENT
+        );
 
       const result = await handler(event);
 
