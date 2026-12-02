@@ -118,9 +118,9 @@ Mappings:
     build:
       amcStubDomainName: amcstub.signin.build.account.gov.uk
       hostedZoneId: "Z09720813AWZDQSXZBWKJ"
-      amcJwksEndpoint: "https://7ecg8e1o73-vpce-042c5d3d97d7438d9.execute-api.eu-west-2.amazonaws.com/build/.well-known/amc-jwks.json"
-      adJwksEndpoint: "https://7ecg8e1o73-vpce-042c5d3d97d7438d9.execute-api.eu-west-2.amazonaws.com/build/.well-known/ad-jwks.json"
-      accountManagementApiUrl: "https://6nxf2v327i-vpce-042c5d3d97d7438d9.execute-api.eu-west-2.amazonaws.com/build"
+      amcJwksEndpoint: "https://7ecg8e1o73.execute-api.eu-west-2.amazonaws.com/build/.well-known/amc-jwks.json"
+      adJwksEndpoint: "https://7ecg8e1o73.execute-api.eu-west-2.amazonaws.com/build/.well-known/ad-jwks.json"
+      accountManagementApiUrl: "https://6nxf2v327i.execute-api.eu-west-2.amazonaws.com/build"
 
 Resources:
   LambdaSecurityGroup:
