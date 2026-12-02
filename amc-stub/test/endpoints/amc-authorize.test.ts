@@ -65,9 +65,12 @@ describe("AMC Authorize Stub Test", () => {
       expect(result.body).to.include('value="abort"');
     });
 
-    it("should render the delete checkbox ticked, the warning and the hidden fields for account-delete with an account data access token", async () => {
+    it("should render the delete checkbox ticked, the warning and the hidden fields for account-delete with an account data access token when env is not local", async () => {
+      process.env.ENVIRONMENT = "dev";
       const { event, accountDataApiAccessToken } =
-        await createAccountDeleteTestEventWithAccountDataToken();
+        await createAccountDeleteTestEventWithAccountDataToken(
+          process.env.ENVIRONMENT
+        );
 
       const result = await handler(event);
 
@@ -685,19 +688,22 @@ async function encryptIntoTestEvent(compositeJWT: string, amcScope: AMCScopes) {
   });
 }
 
-function buildAccountDeleteAccountDataApiAccessToken() {
-  return new AccessTokenBuilder(keys.authPrivateSigningKeyAuthAudience)
+function buildAccountDeleteAccountDataApiAccessToken(env: string = "local") {
+  return new AccessTokenBuilder(keys.authPrivateSigningKeyAuthAudience, env)
     .withScope(ACCOUNT_DELETE_ACCOUNT_DATA_SCOPES)
     .build();
 }
 
-async function createAccountDeleteTestEventWithAccountDataToken() {
+async function createAccountDeleteTestEventWithAccountDataToken(
+  env: string = "local"
+) {
   const accountDataApiAccessToken =
-    await buildAccountDeleteAccountDataApiAccessToken();
+    await buildAccountDeleteAccountDataApiAccessToken(env);
 
   const compositeJWT = await new CompositeJWTBuilder(
     keys.authPrivateSigningKeyAMCAudience,
-    accountDataApiAccessToken
+    accountDataApiAccessToken,
+    env
   )
     .withScope(AMCScopes.ACCOUNT_DELETE)
     .build();

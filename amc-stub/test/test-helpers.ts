@@ -73,14 +73,26 @@ export class AccessTokenBuilder {
   private sub: string | undefined = TEST_CONSTANTS.SUBJECT;
   private scope: string | undefined =
     ACCOUNT_DELETE_ACCOUNT_DATA_SCOPES.join(" ");
-  private iss: string | undefined = TEST_CONSTANTS.ACCESS_TOKEN_ISSUER;
-  private aud: string | undefined = TEST_CONSTANTS.AUTH_AUDIENCE;
+  private iss: string | undefined;
+  private aud: string | undefined;
   private clientId: string | undefined = TEST_CONSTANTS.CLIENT_ID;
   private jti: string | undefined = TEST_CONSTANTS.ACCESS_TOKEN_JTI;
   private readonly sid = TEST_CONSTANTS.SESSION_ID;
   private readonly expiresIn = 3600;
 
-  constructor(private readonly signingKey: string) {}
+  constructor(
+    private readonly signingKey: string,
+    env: string = "local"
+  ) {
+    this.iss =
+      env === "local"
+        ? "https://signin.account.gov.uk"
+        : `https://signin.${env}.account.gov.uk`;
+    this.aud =
+      env === "local"
+        ? "https://manage.account.gov.uk"
+        : `https://manage.${env}.account.gov.uk`;
+  }
 
   async build() {
     const protectedHeader = {
@@ -154,7 +166,7 @@ const createSignedJwt = async (
 export class CompositeJWTBuilder {
   private iss: string | undefined = TEST_CONSTANTS.ISSUER;
   private clientId: string | undefined = TEST_CONSTANTS.CLIENT_ID;
-  private aud: string | undefined = TEST_CONSTANTS.AMC_AUDIENCE;
+  private aud: string | undefined;
   private readonly responseType = TEST_CONSTANTS.RESPONSE_TYPE;
   private readonly redirectUri = TEST_CONSTANTS.REDIRECT_URI;
   private scope: string | undefined = AMCScopes.ACCOUNT_DELETE;
@@ -169,8 +181,14 @@ export class CompositeJWTBuilder {
 
   constructor(
     private readonly signingKey: string,
-    private readonly accountDataApiAccessToken: string | undefined
-  ) {}
+    private readonly accountDataApiAccessToken: string | undefined,
+    env: string = "local"
+  ) {
+    this.aud =
+      env === "local"
+        ? "https://manage.account.gov.uk/authorize"
+        : `https://manage.${env}.account.gov.uk/authorize`;
+  }
 
   async build() {
     const protectedHeader = { alg: JoseAlgorithms.ES256, typ: "JWT" };
