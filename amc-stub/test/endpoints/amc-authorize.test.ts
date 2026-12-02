@@ -10,6 +10,7 @@ import {
 import {
   ACCOUNT_DELETE_ACCOUNT_DATA_SCOPES,
   AccountDataAccessTokenScopes,
+  AMCActionNames,
   AMCScopes,
   HttpMethod,
 } from "../../src/types/enums.ts";
@@ -433,10 +434,15 @@ describe("AMC Authorize Stub Test", () => {
         const storedItem = putStub.firstCall.args[0].Item.authorization;
         expect(storedItem.success).to.eq(false);
         expect(storedItem.scope).to.eq(AMCScopes.ACCOUNT_DELETE);
-        expect(storedItem.actions[0].action).to.eq(AMCScopes.ACCOUNT_DELETE);
-        expect(storedItem.actions[0].success).to.eq(false);
-        expect(storedItem.actions[0].details.error.code).to.eq(1001);
-        expect(storedItem.actions[0].details.error.description).to.eq(
+        expect(storedItem.actions).to.have.length(2);
+        expect(storedItem.actions[0].action).to.eq(AMCActionNames.TESTING);
+        expect(storedItem.actions[0].success).to.eq(true);
+        expect(storedItem.actions[1].action).to.eq(
+          AMCActionNames.ACCOUNT_DELETE
+        );
+        expect(storedItem.actions[1].success).to.eq(false);
+        expect(storedItem.actions[1].details.error.code).to.eq(1001);
+        expect(storedItem.actions[1].details.error.description).to.eq(
           description
         );
       });
@@ -522,6 +528,11 @@ describe("AMC Authorize Stub Test", () => {
         expect(fetchStub.called).to.eq(false);
         const storedItem = putStub.firstCall.args[0].Item.authorization;
         expect(storedItem.success).to.eq(true);
+        expect(storedItem.actions).to.have.length(1);
+        expect(storedItem.actions[0].action).to.eq(
+          AMCActionNames.ACCOUNT_DELETE
+        );
+        expect(storedItem.actions[0].success).to.eq(true);
       });
 
       it("should return a 500 response when the Account Management API request fails", async () => {

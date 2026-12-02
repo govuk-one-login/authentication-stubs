@@ -6,7 +6,7 @@ import {
   successfulHtmlResult,
   successfulJsonResult,
 } from "../helpers/result-helper.ts";
-import { AMCScopes, HttpMethod } from "../types/enums.ts";
+import { AMCActionNames, AMCScopes, HttpMethod } from "../types/enums.ts";
 import { base64url, compactDecrypt, decodeJwt, importPKCS8 } from "jose";
 import { processJoseError } from "../helpers/error-helper.ts";
 import { validateCompositeJWT } from "../helpers/jwt-validator.ts";
@@ -197,9 +197,10 @@ function buildAMCOutcome(
 ): AMCAuthorizationResult {
   const randomOutcomeId = base64url.encode(randomBytes(32));
   const isSuccess = response === "success";
+  const isAccountDelete = scope === AMCScopes.ACCOUNT_DELETE;
 
   const action: AMCAction = {
-    action: scope,
+    action: isAccountDelete ? AMCActionNames.ACCOUNT_DELETE : scope,
     startedAt: Date.now(),
     completedAt: Date.now(),
     success: isSuccess,
@@ -208,13 +209,28 @@ function buildAMCOutcome(
       : buildErrorDetails(scope, response, accountInterventions),
   };
 
+  const actions =
+    isAccountDelete && !isSuccess
+      ? [buildCompletedAction(AMCActionNames.TESTING), action]
+      : [action];
+
   return {
     sub: sub,
     outcome_id: randomOutcomeId,
     email,
     scope,
     success: isSuccess,
-    actions: [action],
+    actions,
+  };
+}
+
+function buildCompletedAction(action: string): AMCAction {
+  return {
+    action,
+    startedAt: Date.now(),
+    completedAt: Date.now(),
+    success: true,
+    details: {},
   };
 }
 

@@ -20,7 +20,7 @@ describe("AMC Journey Outcome Stub Test", () => {
     success: true,
     actions: [
       {
-        action: "account-delete",
+        action: "temp-account-delete-action",
         startedAt: 1760718467000,
         completedAt: 1760718467000,
         success: true,
