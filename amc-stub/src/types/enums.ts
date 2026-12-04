@@ -22,6 +22,11 @@ export enum AMCScopes {
   PASSKEY_CREATE = "passkey-create",
 }
 
+export enum AMCActionNames {
+  ACCOUNT_DELETE = "temp-account-delete-action",
+  TESTING = "testing-journey-action",
+}
+
 export enum AccountDataAccessTokenScopes {
   PASSKEY_CREATE = "passkey-create",
   PASSKEY_RETRIEVE = "passkey-retrieve",
