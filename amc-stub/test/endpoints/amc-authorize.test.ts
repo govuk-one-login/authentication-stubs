@@ -66,6 +66,22 @@ describe("AMC Authorize Stub Test", () => {
       expect(result.body).to.include('value="abort"');
     });
 
+    [AMCScopes.PASSKEY_CREATE, AMCScopes.ACCOUNT_DELETE].forEach((scope) => {
+      it(`should render the account interventions option and checkboxes for ${scope}`, async () => {
+        const event = await createSuccessfulTestEventForAMCScope(scope);
+
+        const result = await handler(event);
+
+        expect(result.body).to.include('value="account-interventions-failure"');
+        expect(result.body).to.include(
+          'name="account-interventions" type="checkbox" value="blocked"'
+        );
+        expect(result.body).to.include(
+          'name="account-interventions" type="checkbox" value="suspended"'
+        );
+      });
+    });
+
     it("should render the delete checkbox ticked, the warning and the hidden fields for account-delete with an account data access token when env is not local", async () => {
       process.env.ENVIRONMENT = "dev";
       const { event, accountDataApiAccessToken } =
@@ -445,6 +461,70 @@ describe("AMC Authorize Stub Test", () => {
         expect(storedItem.actions[1].details.error.description).to.eq(
           description
         );
+      });
+    });
+
+    [
+      {
+        interventions: ["suspended"],
+        expectedState: {
+          blocked: false,
+          reproveIdentity: false,
+          resetPassword: false,
+          suspended: true,
+        },
+      },
+      {
+        interventions: ["blocked"],
+        expectedState: {
+          blocked: true,
+          reproveIdentity: false,
+          resetPassword: false,
+          suspended: false,
+        },
+      },
+    ].forEach(({ interventions, expectedState }) => {
+      it(`should return 302 and store AccountHasInterventions for account-delete with ${interventions.join(", ")} selected`, async () => {
+        const putStub = DynamoDBDocument.prototype.put as sinon.SinonStub;
+
+        const params = new URLSearchParams({
+          redirect_uri: "https://signin.account.gov.uk/callback",
+          state: "test-state-delete",
+          sub: "urn:fdc:gov.uk:2022:test-subject",
+          response: "account-interventions-failure",
+          scope: AMCScopes.ACCOUNT_DELETE,
+          email: "testuser@test.null.local",
+        });
+        interventions.forEach((intervention) =>
+          params.append("account-interventions", intervention)
+        );
+
+        const event = createTestEvent(
+          HttpMethod.POST,
+          "/authorize",
+          params.toString()
+        );
+
+        const result = await handler(event);
+
+        expect(result.statusCode).to.eq(302);
+
+        const storedItem = putStub.firstCall.args[0].Item.authorization;
+        expect(storedItem.success).to.eq(false);
+        expect(storedItem.scope).to.eq(AMCScopes.ACCOUNT_DELETE);
+        expect(storedItem.actions).to.have.length(2);
+        expect(storedItem.actions[0].success).to.eq(true);
+        expect(storedItem.actions[1].action).to.eq(
+          AMCActionNames.ACCOUNT_DELETE
+        );
+        expect(storedItem.actions[1].success).to.eq(false);
+        expect(storedItem.actions[1].details.error.code).to.eq(1004);
+        expect(storedItem.actions[1].details.error.description).to.eq(
+          "AccountHasInterventions"
+        );
+        expect(
+          storedItem.actions[1].details.accountInterventionsStatus.state
+        ).to.deep.eq(expectedState);
       });
     });
 
