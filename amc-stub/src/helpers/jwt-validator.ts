@@ -111,8 +111,9 @@ async function validateAuthorizationRequest(
     publicSigningKeyAMCAudience
   );
 
+  const verifiedJWTScope = verifiedJWT.payload.scope as AMCScopes;
   const validScopes = Object.values(AMCScopes);
-  if (!validScopes.includes(verifiedJWT.payload.scope as AMCScopes)) {
+  if (!validScopes.includes(verifiedJWTScope)) {
     const error = `The authorization request JWT payload scope should be one of ${validScopes.join(", ")}`;
     logger.error(error, { payload: verifiedJWT.payload });
     return error;
@@ -139,33 +140,43 @@ async function validateAuthorizationRequest(
 
   if (verifiedJWT.payload.aud !== expectedAudience) {
     const error = "The authorization request JWT payload audience is invalid";
-    logger.error(error, { payload: verifiedJWT.payload, expectedAudience });
+    logger.error({ payload: verifiedJWT.payload, expectedAudience });
     return error;
   }
 
   if (verifiedJWT.payload.sub === undefined) {
     const error =
       "The authorization request JWT payload must contain an internal subject";
-    logger.error(error, { payload: verifiedJWT.payload });
+    logger.error({ payload: verifiedJWT.payload });
     return error;
   }
 
   if (verifiedJWT.payload.public_sub === undefined) {
     const error =
       "The authorization request JWT payload must contain a public subject";
-    logger.error(error, { payload: verifiedJWT.payload });
+    logger.error({ payload: verifiedJWT.payload });
     return error;
   }
 
   if (verifiedJWT.payload.client_id !== "auth") {
     const error = "The authorization request JWT client ID must be 'auth'";
-    logger.error(error, { payload: verifiedJWT.payload });
+    logger.error({ payload: verifiedJWT.payload });
     return error;
   }
 
   if (verifiedJWT.payload.jti === undefined) {
     const error = "The authorization request JWT payload must contain a jti";
-    logger.error(error, { payload: verifiedJWT.payload });
+    logger.error({ payload: verifiedJWT.payload });
+    return error;
+  }
+
+  if (
+    verifiedJWTScope === AMCScopes.ACCOUNT_DELETE &&
+    verifiedJWT.payload.rp_client_id === undefined
+  ) {
+    const error =
+      "The authorization request JWT payload must contain an rp client id for account-delete scope";
+    logger.error({ payload: verifiedJWT.payload });
     return error;
   }
 

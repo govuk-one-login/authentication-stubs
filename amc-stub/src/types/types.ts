@@ -24,6 +24,7 @@ export interface VerifiedAuthorizationRequestPayload extends BasePayload {
 export interface AuthorizationRequestPayload extends BasePayload {
   account_management_api_access_token?: string;
   account_data_api_access_token?: string;
+  rp_client_id?: string;
 }
 
 export interface AMCAuthorizationResult {

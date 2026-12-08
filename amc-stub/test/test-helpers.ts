@@ -33,6 +33,7 @@ export const TEST_CONSTANTS = {
   ACCESS_TOKEN_JTI: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   SESSION_ID: "sess_abc123def456ghi789jkl012mno345pqr",
   PUBLIC_SUBJECT: "550e8400-e29b-41d4-a716-446655440000",
+  RP_CLIENT_ID: "test_rp_client_id",
 };
 
 export const createTestEvent = (
@@ -175,6 +176,7 @@ export class CompositeJWTBuilder {
   private sub: string | undefined = TEST_CONSTANTS.SUBJECT;
   private readonly email = TEST_CONSTANTS.EMAIL;
   private publicSub: string | undefined = TEST_CONSTANTS.PUBLIC_SUBJECT;
+  private rpClientId: string | undefined = TEST_CONSTANTS.RP_CLIENT_ID;
   private readonly expiresIn = 300;
 
   private accountManagementApiAccessToken: string | undefined = undefined;
@@ -211,6 +213,7 @@ export class CompositeJWTBuilder {
       sub: this.sub,
       email: this.email,
       public_sub: this.publicSub,
+      rp_client_id: this.rpClientId,
     };
 
     return createSignedJwt(protectedHeader, payload, this.signingKey);
@@ -253,6 +256,11 @@ export class CompositeJWTBuilder {
 
   withJti(jti: string | undefined) {
     this.jti = jti;
+    return this;
+  }
+
+  withRpClientId(rpClientId: string | undefined) {
+    this.rpClientId = rpClientId;
     return this;
   }
 }
