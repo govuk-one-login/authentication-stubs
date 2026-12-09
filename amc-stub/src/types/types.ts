@@ -65,7 +65,8 @@ export type ScopeToResultsMap = {
 };
 
 type PasskeysCreateResponse = "success" | "back" | "skip";
-type AccountDeleteResponse = "success" | "back" | "abort";
+type AccountDeleteResponse =
+  "success" | "account-interventions-failure" | "back" | "abort";
 
 export type AMCAuthorizeResponse =
   PasskeysCreateResponse | AccountDeleteResponse;

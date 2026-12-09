@@ -57,7 +57,7 @@ export default function renderAmcAuthorize(
   </fieldset>
   </div>
 
-  ${scope === AMCScopes.PASSKEY_CREATE ? getAccountInterventionTypeCheckboxes() : ""}
+  ${getAccountInterventionTypeCheckboxes()}
 
   ${scope === AMCScopes.ACCOUNT_DELETE && process.env.ENVIRONMENT !== "local" ? getAccountDeleteOptions(decodedPayload.public_sub, accountDataApiAccessToken) : ""}
 
@@ -110,6 +110,13 @@ function getAccountDeleteResults() {
             <input class="govuk-radios__input" id="success" name="response" type="radio" value="success" checked>
             <label class="govuk-label govuk-radios__label" for="success">
                 Success
+            </label>
+        </div>
+
+    <div class="govuk-radios__item">
+            <input class="govuk-radios__input" id="account-interventions-failure" name="response" type="radio" value="account-interventions-failure">
+            <label class="govuk-label govuk-radios__label" for="account-interventions-failure">
+                Account Interventions Failure
             </label>
         </div>
 
