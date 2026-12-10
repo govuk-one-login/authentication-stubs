@@ -504,4 +504,20 @@ describe("jwt validator tests", () => {
       "The authorization request JWT payload must contain a jti"
     );
   });
+
+  it("should return an error string if the scope is account-delete and the rp client id is not present", async () => {
+    const JWT = await new CompositeJWTBuilder(
+      keys.authPrivateSigningKeyAMCAudience,
+      await new AccessTokenBuilder(keys.authPrivateSigningKeyAuthAudience)
+        .withScope(ACCOUNT_DELETE_ACCOUNT_DATA_SCOPES)
+        .build()
+    )
+      .withScope(AMCScopes.ACCOUNT_DELETE)
+      .withRpClientId(undefined)
+      .build();
+
+    expect(await validateCompositeJWT(JWT)).to.equal(
+      "The authorization request JWT payload must contain an rp client id for account-delete scope"
+    );
+  });
 });
