@@ -10,7 +10,7 @@
     "@aws-sdk/lib-dynamodb": "3.1164.0",
     "jsonwebtoken": "9.0.2",
     "pino": "10.4.0",
-    "jose": "6.2.2"
+    "jose": "6.3.0"
   },
   "scripts": {
     "build": "sam build --template template.yaml --build-dir build/amc",
