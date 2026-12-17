@@ -33,6 +33,11 @@ Parameters:
     Type: String
     Default: "none"
 
+  VpcStackName:
+    Type: String
+    Description: The name of the VPC stack to import VPC configuration from
+    Default: vpc
+
 Conditions:
   AccessViaVPNOnly:
     Fn::Or:
@@ -120,11 +125,6 @@ Mappings:
         pXEyIW7edR6lDsSYzJI+yurVFyt82Bn7Vo2x5CIoLiH/1ZcKaApNU02/eK/gMBf+
         EwIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: placeholder
-      subnetBId: placeholder
-      subnetCId: placeholder
-      endpointSgId: placeholder
-      vpcId: placeholder
       privateKey: |
         -----BEGIN PRIVATE KEY-----
         MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgSpFQByZAQH3n5lCu
@@ -152,11 +152,6 @@ Mappings:
         wxACgcz//hhZ9O1h3Kt6BTyvhqZ00FwO//2bdosdX9kjCC+bRCwlUToIY0CmzOFO
         kwIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: "subnet-0c6f6e7abc765bd57"
-      subnetBId: "subnet-04a0851b2083a2782"
-      subnetCId: "subnet-0c0c7f285b1ef1378"
-      endpointSgId: "sg-0903a817986dc39ef"
-      vpcId: "vpc-0ad3a83e46742a372"
       privateKey: "{{resolve:secretsmanager:authdev1-orchestration-stub-private-key::::6f903965-2ce9-4a6e-bfe6-9fe27d12db56}}"
       authenticationBackendUrl: "https://71gp8u9pgg.execute-api.eu-west-2.amazonaws.com/authdev1/"
       authenticationFrontendUrl: "https://signin.authdev1.dev.account.gov.uk/"
@@ -178,11 +173,6 @@ Mappings:
         R8JLAPX4gEUilflULbVG/JZTulPOyGrDyR656sbh7yuE/rTQBnNSrBibJaAGjlQb
         DQIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: "subnet-0c6f6e7abc765bd57"
-      subnetBId: "subnet-04a0851b2083a2782"
-      subnetCId: "subnet-0c0c7f285b1ef1378"
-      endpointSgId: "sg-0903a817986dc39ef"
-      vpcId: "vpc-0ad3a83e46742a372"
       privateKey: "{{resolve:secretsmanager:authdev2-orchestration-stub-private-key::::dbc5daa9-f92c-4450-b801-29ed5e91e126}}"
       authenticationBackendUrl: "https://rqdauafdhd.execute-api.eu-west-2.amazonaws.com/authdev2/"
       authenticationFrontendUrl: "https://signin.authdev2.dev.account.gov.uk/"
@@ -204,11 +194,6 @@ Mappings:
         A+Ud3Nx8MmuKS3kb8NoDhQJxKxg7lgjAj+Lhb9xr+Y074hdTs5ju2Jx2tmP1y9vl
         RwIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: "subnet-0c6f6e7abc765bd57"
-      subnetBId: "subnet-04a0851b2083a2782"
-      subnetCId: "subnet-0c0c7f285b1ef1378"
-      endpointSgId: "sg-0903a817986dc39ef"
-      vpcId: "vpc-0ad3a83e46742a372"
       privateKey: "{{resolve:secretsmanager:dev-orchestration-stub-private-key::::02a7ed01-c5d6-4562-aef1-cfc25df8ec14}}"
       authenticationBackendUrl: "https://zk8fwvbsd3.execute-api.eu-west-2.amazonaws.com/dev/"
       authenticationFrontendUrl: "https://signin.dev.account.gov.uk/"
@@ -231,11 +216,6 @@ Mappings:
         dqhoDR3/THktb4KThc+U5EOWCWpH4OIAetYtjFChnkR8kU05Ol9zfdR08uO0RxMk
         1wIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: "subnet-03d50d98f5a4829cc"
-      subnetBId: "subnet-055927eafb2d73cd3"
-      subnetCId: "subnet-0778a9775ee5845a3"
-      endpointSgId: "sg-022ad00847f2dc9be"
-      vpcId: "vpc-095e2f57f31498e5d"
       privateKey: "{{resolve:secretsmanager:build-orchestration-stub-private-key::::00dc89e1-b4de-4be8-9ad2-d8f8dcc46434}}"
       authenticationBackendUrl: "https://w3nit2qina.execute-api.eu-west-2.amazonaws.com/build/"
       authenticationFrontendUrl: "https://signin.build.account.gov.uk/"
@@ -258,11 +238,6 @@ Mappings:
         pi0FWWzbnn9UcbdcS/Sl5UeuTyCQ+MrunV/XGjIrPMWaFUIQomX1+pCMHkthbQ0J
         AQIDAQAB
         -----END PUBLIC KEY-----
-      subnetAId: "subnet-096c40365bf722fe9"
-      subnetBId: "subnet-0998c876e86131a63"
-      subnetCId: "subnet-0ff5a12cce4d4228f"
-      endpointSgId: "sg-01743a16df7d6136b"
-      vpcId: "vpc-07cf1e76e27f28e86"
       privateKey: "{{resolve:secretsmanager:staging-orchestration-stub-private-key::::c1f83296-2f8d-458c-8542-f3c919e9be8c}}"
       authenticationBackendUrl: "https://8ttd794ay4.execute-api.eu-west-2.amazonaws.com/staging/"
       authenticationFrontendUrl: "https://signin.staging.account.gov.uk/"
@@ -371,27 +346,12 @@ Resources:
         SecurityGroupIds:
           - !Ref LambdaSecurityGroup
         SubnetIds:
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetAId
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetBId
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetCId
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdA"
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdB"
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdC"
       Environment:
         Variables:
           PRIVATE_KEY: !FindInMap
@@ -491,27 +451,12 @@ Resources:
         SecurityGroupIds:
           - !Ref LambdaSecurityGroup
         SubnetIds:
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetAId
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetBId
-          - !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - subnetCId
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdA"
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdB"
+          - Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-ProtectedSubnetIdC"
       Environment:
         Variables:
           PRIVATE_KEY: !FindInMap
@@ -562,21 +507,13 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupDescription: "Orchestration Stub"
-      VpcId: !FindInMap
-        - EnvironmentConfiguration
-        - !If
-          - UseSubEnvironment
-          - !Ref SubEnvironment
-          - !Ref Environment
-        - vpcId
+      VpcId:
+        Fn::ImportValue:
+          Fn::Sub: "${VpcStackName}-VpcId"
       SecurityGroupEgress:
-        - DestinationSecurityGroupId: !FindInMap
-            - EnvironmentConfiguration
-            - !If
-              - UseSubEnvironment
-              - !Ref SubEnvironment
-              - !Ref Environment
-            - endpointSgId
+        - DestinationSecurityGroupId:
+            Fn::ImportValue:
+              Fn::Sub: "${VpcStackName}-AWSServicesEndpointSecurityGroupId"
           Description: Allow traffic to VPC endpoints
           IpProtocol: tcp
           FromPort: 443
